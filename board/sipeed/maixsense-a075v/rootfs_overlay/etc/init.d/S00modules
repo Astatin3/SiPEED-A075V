@@ -1,0 +1,24 @@
+#!/bin/sh
+# Load kernel modules for MaixSense A075V camera
+
+MODULES_DIR="/lib/modules/4.9.118"
+
+case "$1" in
+    start)
+        echo "Loading camera kernel modules..."
+        if [ -d "$MODULES_DIR" ]; then
+            modules="videobuf2-core videobuf2-memops videobuf2-dma-contig videobuf2-v4l2 vin_io sensor_power opn87xx_mipi gc2145 vin_v4l2"
+            for m in $modules; do
+                modprobe $m 2>/dev/null || true
+            done
+            echo "Camera modules loaded."
+        fi
+        ;;
+    stop)
+        echo "Unloading camera modules not supported."
+        ;;
+    *)
+        echo "Usage: $0 {start|stop}"
+        exit 1
+        ;;
+esac

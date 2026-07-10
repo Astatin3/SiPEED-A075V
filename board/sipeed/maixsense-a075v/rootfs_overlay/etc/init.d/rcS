@@ -1,0 +1,34 @@
+#!/bin/sh
+# System initialization for MaixSense A075V
+
+/bin/mount -t proc proc /proc
+/bin/mount -t sysfs sysfs /sys
+/bin/mount -t tmpfs tmpfs /tmp
+
+/bin/hostname -F /etc/hostname 2>/dev/null || /bin/hostname maixsense-a075v
+
+# Configure loopback interface
+/sbin/ifconfig lo 127.0.0.1 up
+
+# Set up RNDIS network
+/sbin/ifconfig usb0 192.168.233.1 netmask 255.255.255.0 up
+
+# Start udhcpd for RNDIS clients
+mkdir -p /var/run
+/usr/sbin/udhcpd /etc/udhcpd.conf
+
+# Start telnet server for debugging
+/usr/sbin/telnetd -l /bin/sh
+
+# Start SSH server
+/usr/sbin/dropbear -R
+
+# Load kernel modules
+if [ -f /etc/init.d/S00modules ]; then
+    /etc/init.d/S00modules start
+fi
+
+# Start main application
+if [ -f /etc/init.d/S99app ]; then
+    /etc/init.d/S99app start
+fi

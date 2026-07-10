@@ -1,0 +1,3 @@
+# External packages for SiPEED A075V
+# Packages will be added here as they are created.
+# source "$BR2_EXTERNAL_SIPEED_A075V_PATH/package/foo/Config.in"

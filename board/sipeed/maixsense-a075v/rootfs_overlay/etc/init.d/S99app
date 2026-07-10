@@ -1,0 +1,34 @@
+#!/bin/sh
+# Start MaixSense A075V application
+
+APP_DIR="/root/maix_dist"
+PRO_NAME="testisp"
+
+case "$1" in
+    start)
+        if [ -d "$APP_DIR" ] && [ -f "$APP_DIR/$PRO_NAME" ]; then
+            echo "Starting MaixSense application..."
+            ulimit -s 51200
+            cd "$APP_DIR"
+            LD_LIBRARY_PATH="$APP_DIR/lib:$LD_LIBRARY_PATH" ./$PRO_NAME &
+            echo "$PRO_NAME started (PID $!)"
+        else
+            echo "Application not found at $APP_DIR/$PRO_NAME"
+            echo "Place proprietary firmware files in $APP_DIR"
+        fi
+        ;;
+    stop)
+        echo "Stopping $PRO_NAME..."
+        killall $PRO_NAME 2>/dev/null || true
+        killall keep_app.sh 2>/dev/null || true
+        ;;
+    restart)
+        $0 stop
+        sleep 1
+        $0 start
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|restart}"
+        exit 1
+        ;;
+esac
